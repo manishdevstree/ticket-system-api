@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Users } from './entities/user.entity';
 
 export type Role = 'admin' | 'agent' | 'user';
 
@@ -12,18 +15,17 @@ export interface User {
 
 @Injectable()
 export class UsersService {
-  private users: User[] = [];
+  constructor(
+    @InjectRepository(Users)
+    private userRepo: Repository<User>,
+  ) {}
 
   create(dto: CreateUserDto) {
-    const user: User = {
-      id: Date.now(),
-      ...dto,
-    };
-    this.users.push(user);
-    return user;
+    const user = this.userRepo.create(dto);
+    return this.userRepo.save(user);
   }
 
   findAll() {
-    return this.users;
+    return this.userRepo.find();
   }
 }

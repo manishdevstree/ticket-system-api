@@ -4,10 +4,35 @@ import { AppService } from './app.service';
 import { UsersModule } from './modules/users/users.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({
-  imports: [UsersModule, TicketsModule, AuthModule],
+  imports: [UsersModule, TicketsModule, AuthModule,
+    TypeOrmModule.forRoot({
+      type: 'postgres',
+      host: 'localhost',
+      port: 5432,
+      username: 'postgres',
+      password: 'postgres',
+      database: 'ticket-new',
+      autoLoadEntities: true,
+      synchronize: true,
+      logging: true,
+    }),
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule {
+  constructor() {
+    console.log('🔗 Connecting to database...');
+  }
+
+  onModuleInit() {
+    console.log('✅ Database connection successful!');
+  }
+
+  onModuleDestroy() {
+    console.log('❌ Database connection closed!');
+  }
+}
