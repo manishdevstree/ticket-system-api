@@ -1,29 +1,41 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { TicketsService, TicketStatus } from './tickets.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { Roles } from 'src/common/decorators/roles.decorator';
 
+@UseGuards(JwtAuthGuard,RolesGuard)
 @Controller('tickets')
 export class TicketsController {
   constructor(private ticketsService: TicketsService) {}
 
+  @Roles('user')
   @Post()
   create(@Body() dto: CreateTicketDto) {
     return this.ticketsService.create(dto);
   }
 
   @Get()
-  findAll() {
-    return this.ticketsService.findAll();
+  findAll(@Query('page') page: number = 1,
+  @Query('limit') limit: number = 10,
+  @Query('status') status?: string,
+  @Query('createdBy') createdBy?: number,
+  @Query("search") search?: string
+ ) {
+    return this.ticketsService.findAll(page, limit, status, createdBy,search);
   }
 
+  @Roles('admin')
   @Patch(':id/assign/:userId')
-assign(
+  assign(
   @Param('id') id: string,
   @Param('userId') userId: string,
 ) {
   return this.ticketsService.assignTicket(+id, +userId);
 }
 
+@Roles('agent')
 @Patch(':id/status')
 updateStatus(
   @Param('id') id: string,

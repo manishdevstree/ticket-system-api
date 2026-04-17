@@ -4,7 +4,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 
 @Controller('users')
 export class UsersController {
-  constructor(private usersService: UsersService) {}
+  constructor(private usersService: UsersService) { }
 
   @Post()
   create(@Body() dto: CreateUserDto) {
@@ -14,5 +14,10 @@ export class UsersController {
   @Get()
   findAll() {
     return this.usersService.findAll();
+  }
+
+  @Post('login')
+  login(@Body() body: { name: string; password: string }) {
+    return this.usersService.login(body.name, body.password);
   }
 }

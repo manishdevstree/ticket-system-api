@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Tickets } from './entities/ticket.entity';
-import { Repository } from 'typeorm';
+import { Like, Repository } from 'typeorm';
 
 export type TicketStatus =
     | 'OPEN'
@@ -63,10 +63,53 @@ export class TicketsService {
         });
     }
 
-    findAll() {
-        return this.ticketRepo.find({
+    async findAll(
+        page: number,
+        limit: number,
+        status?: string,
+        createdBy?: number,
+        search?: string,
+    ) {
+        const where: any = {};
+
+        // ✅ status filter
+        if (status) {
+            where.status = status;
+        }
+
+        // ✅ createdBy filter
+        if (createdBy) {
+            where.createdBy = { id: createdBy };
+        }
+
+        let whereCondition: any = where;
+
+        // 🔍 search in title + description
+        if (search) {
+            whereCondition = [
+                {
+                    ...where,
+                    title: Like(`%${search}%`),
+                },
+                {
+                    ...where,
+                    description: Like(`%${search}%`),
+                },
+            ];
+        }
+
+        const [data, total] = await this.ticketRepo.findAndCount({
+            where: whereCondition,
             relations: ['createdBy', 'assignedTo'],
+            skip: (page - 1) * limit,
+            take: limit,
         });
 
+        return {
+            data,
+            total,
+            page,
+            limit,
+        };
     }
 }

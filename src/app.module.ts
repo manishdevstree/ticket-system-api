@@ -5,6 +5,7 @@ import { UsersModule } from './modules/users/users.module';
 import { TicketsModule } from './modules/tickets/tickets.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { CommentsModule } from './modules/comments/comments.module';
 
 @Module({
   imports: [UsersModule, TicketsModule, AuthModule,
@@ -19,6 +20,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
       synchronize: true,
       logging: true,
     }),
+    CommentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
