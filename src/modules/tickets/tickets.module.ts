@@ -4,11 +4,12 @@ import { TicketsService } from './tickets.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Tickets } from './entities/ticket.entity';
 import { JwtModule } from '@nestjs/jwt';
+import { Users } from '../users/entities/user.entity';
 
 @Module({
   controllers: [TicketsController],
   providers: [TicketsService],
-  imports: [TypeOrmModule.forFeature([Tickets]),
+  imports: [TypeOrmModule.forFeature([Tickets, Users]),
   JwtModule.register({
       secret: 'mysecretkey',
     }),

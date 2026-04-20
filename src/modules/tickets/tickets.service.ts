@@ -3,6 +3,9 @@ import { CreateTicketDto } from './dto/create-ticket.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Tickets } from './entities/ticket.entity';
 import { Like, Repository } from 'typeorm';
+import { log } from 'console';
+import { User } from '../users/users.service';
+import { Users } from '../users/entities/user.entity';
 
 export type TicketStatus =
     | 'OPEN'
@@ -14,7 +17,7 @@ export interface Ticket {
     id: number;
     title: string;
     description: string;
-    createdBy: number;
+    // createdBy: number;
     status: TicketStatus;
     assignedTo?: number;
 }
@@ -23,18 +26,25 @@ export interface Ticket {
 export class TicketsService {
     constructor(
         @InjectRepository(Tickets)
-        private ticketRepo: Repository<Ticket>,
+        private ticketRepo: Repository<Tickets>,
+        @InjectRepository(Users) // ✅ MUST be here
+  private userRepo: Repository<Users>,
     ) { }
 
-    async create(dto: CreateTicketDto) {
-        const ticket = this.ticketRepo.create({
-            title: dto.title,
-            description: dto.description,
-            createdBy: { id: dto.createdBy } as any,
-        });
+ async create(dto: CreateTicketDto, userId: number) {
+  const user = await this.userRepo.findOne({
+    where: { id: userId },
+  });
 
-        return this.ticketRepo.save(ticket);
-    }
+  if (!user) throw new Error('User not found');
+
+  const ticket = this.ticketRepo.create({
+    ...dto,
+    createdBy: user,
+  });
+
+  return this.ticketRepo.save(ticket);
+}
 
     async assignTicket(ticketId: number, userId: number) {
         const ticket = await this.ticketRepo.findOneBy({ id: ticketId });
@@ -57,11 +67,12 @@ export class TicketsService {
         return this.ticketRepo.findOneBy({ id: ticketId });
     }
 
-    findByUser(userId: number) {
-        return this.ticketRepo.find({
-            where: { createdBy: userId },
-        });
-    }
+   findByUser(userId: number) {
+  return this.ticketRepo.find({
+    where: { createdBy: { id: userId } },
+    relations: ['createdBy'],
+  });
+}
 
     async findAll(
         page: number,

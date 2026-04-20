@@ -8,7 +8,4 @@ export class CreateTicketDto {
 
   @IsString()
   description: string;
-
-  @IsNumber()
-  createdBy: number;
 }

@@ -58,6 +58,11 @@ export class UsersService {
     return {
       message: 'Login successful',
       access_token: token,
+      user: {
+        id: user.id,
+        name: user.name,
+        role: user.role,
+      },
     };
   }
 }

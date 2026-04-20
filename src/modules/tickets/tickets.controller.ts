@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { TicketsService, TicketStatus } from './tickets.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
@@ -12,8 +12,9 @@ export class TicketsController {
 
   @Roles('user')
   @Post()
-  create(@Body() dto: CreateTicketDto) {
-    return this.ticketsService.create(dto);
+  create(@Body() dto: CreateTicketDto,@Req() req: any,) {
+    const userId:any = req.user.id;
+    return this.ticketsService.create(dto, userId);
   }
 
   @Get()
